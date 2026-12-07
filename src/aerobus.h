@@ -2035,7 +2035,9 @@ namespace aerobus {
                         }();
                         // largest magnitude valueType holds with this sign (-min of a signed type is max + 1)
                         constexpr uint64_t max = static_cast<uint64_t>(std::numeric_limits<valueType>::max());
-                        constexpr uint64_t limit = !negative ? max : std::is_signed_v<valueType> ? max + 1 : 0;
+                        // a named trait: cppcheck 2.13 cannot parse is_signed_v<valueType> inside a conditional
+                        constexpr bool is_signed = std::is_signed_v<valueType>;
+                        constexpr uint64_t limit = !negative ? max : (is_signed ? max + 1 : 0);
                         static_assert(magnitude <= limit, "bigint::get: the value does not fit in this type");
                         return negative ? static_cast<valueType>(uint64_t{0} - magnitude)
                                         : static_cast<valueType>(magnitude);
